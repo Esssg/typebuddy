@@ -6,6 +6,7 @@ import path from 'node:path';
 import { AppStore } from '../src/main/store';
 import { validatePNG } from '../src/main/validation';
 import { DEFAULT_SETTINGS } from '../src/shared/defaults';
+import { BUILTIN_CHARACTERS } from '../src/shared/characters';
 import type { AppSettings } from '../src/shared/types';
 
 const bundled = path.resolve('parts_image');
@@ -36,7 +37,7 @@ test('store boots from provided assets and does not expose mutable rig state', a
   const snapshot = store.current();
   snapshot.rig.pivots.shoulder_left[0] = -100;
   snapshot.rig.keys.KeyQ.arm = 'left';
-  assert.deepEqual(store.current().rig.pivots.shoulder_left, [400, 615]);
+  assert.deepEqual(store.current().rig.pivots.shoulder_left, [340, 565]);
   assert.equal(store.current().rig.keys.KeyQ.arm, 'right');
 });
 
@@ -71,7 +72,7 @@ test('invalid edits reject before automatically cloning the default skin', async
   assert.equal(store.current().id, 'default', 'invalid transform must not switch skins');
   await assert.rejects(store.patchAsset('key_f1.png', { offsetX: 1 }));
   assert.equal(store.current().id, 'default', 'editing a missing asset must not clone');
-  assert.equal(store.list().length, 1);
+  assert.equal(store.list().length, BUILTIN_CHARACTERS.length);
 });
 
 test('serial settings writes preserve separate updates, survive failures and persist after restart', async t => {
@@ -122,7 +123,7 @@ test('asset import validates an entire batch before changing the active skin', a
   await assert.rejects(store.setAsset('../escape.png', original));
   await assert.rejects(store.clearAsset('base.png'));
   assert.equal(store.current().id, 'default');
-  assert.equal(store.list().length, 1);
+  assert.equal(store.list().length, BUILTIN_CHARACTERS.length);
   await store.setAssets({ 'key_q.png': original, 'key_f1.png': original });
   assert.equal(store.current().rig.keys.F1.file, 'key_f1.png');
   assert.ok(store.current().assets['key_f1.png']);
@@ -173,7 +174,7 @@ test('new skin starts empty and remains selected with its rig after restart', as
   assert.equal(draft.builtin, false);
   assert.deepEqual(draft.assets, {}, 'new skin must not copy the bundled images');
   assert.deepEqual(draft.rig, originalRig, 'a new skin retains editable starting coordinates');
-  assert.equal(store.list().length, 2);
+  assert.equal(store.list().length, BUILTIN_CHARACTERS.length + 1);
 
   const restarted = new AppStore(root, bundled);
   await restarted.init();
@@ -222,7 +223,7 @@ test('package import rejects traversal slots, malformed base64 and absent base w
   for (const value of invalidCases) await assert.rejects(store.importPackage(encode(value)));
   assert.equal(store.current().id, 'default');
   assert.deepEqual(await fs.readdir(path.join(root, 'skins')), []);
-  assert.equal(store.list().length, 1);
+  assert.equal(store.list().length, BUILTIN_CHARACTERS.length);
 });
 
 test('untrusted package file paths are ignored in favor of app-owned whitelist filenames', async t => {
@@ -270,7 +271,7 @@ test('malformed persisted skin paths/settings do not prevent the bundled pet fro
   const recovered = new AppStore(root, bundled);
   await recovered.init();
   assert.equal(recovered.current().id, 'default');
-  assert.equal(recovered.list().length, 1);
+  assert.equal(recovered.list().length, BUILTIN_CHARACTERS.length);
   assert.equal(recovered.settings.scale, DEFAULT_SETTINGS.scale);
 });
 
@@ -281,4 +282,88 @@ test('checklist follows enabled key groups and marks registered optional images'
   await store.updateSettings({ keyGroups: ['letters', 'digits'] });
   assert.match(store.checklist(), /\[미등록\] key_digit_1\.png/);
   assert.match(store.checklist(), /\[등록됨\] mouse_left_down\.png/);
+});
+
+test('all five bundled characters use their own complete images, key mapping and eye coordinates', async t => {
+  const { store } = await fixture(t);
+  assert.deepEqual(store.list().map(({ id, name, builtin }) => ({ id, name, builtin })), BUILTIN_CHARACTERS.map(({ id, name }) => ({ id, name, builtin: true })));
+  const bodies = new Set<string>();
+  for (const character of BUILTIN_CHARACTERS) {
+    await store.updateSettings({ skinId: character.id });
+    const skin = store.current();
+    const directory = character.directory ? path.resolve('characters', character.directory) : bundled;
+    const rig = JSON.parse(await fs.readFile(path.join(directory, 'rig.json'), 'utf8'));
+    assert.equal(skin.name, character.name);
+    assert.equal(skin.builtin, true);
+    assert.equal(Object.keys(skin.assets).length, 36);
+    assert.equal(Object.keys(skin.rig.keys).length, 26);
+    assert.deepEqual(skin.rig.eyes, rig.eyes.map(({ side, center }: { side: string; center: number[] }) => ({ side, center })));
+    for (const [slot, asset] of Object.entries(skin.assets)) {
+      const file = store.resolveAsset(character.id, slot)!;
+      assert.equal(file, path.join(directory, slot));
+      assert.deepEqual(validatePNG(await fs.readFile(file)), { width: 1024, height: 1024 });
+      assert.equal(asset.url.startsWith(`typebuddy-asset://skin/${character.id}/`), true);
+    }
+    bodies.add((await fs.readFile(store.resolveAsset(character.id, 'base.png')!)).toString('base64'));
+    assert.equal(skin.rig.keys.KeyQ.arm, 'right');
+    assert.equal(skin.rig.keys.KeyK.arm, 'left');
+  }
+  assert.equal(bodies.size, 5, 'each character must have its own artwork');
+});
+
+test('a bundled character selection survives restart and preserves other settings and position', async t => {
+  const { root, store } = await fixture(t);
+  await store.updateSettings({ scale: 75, shake: 33, positionLocked: true });
+  await store.savePosition({ x: 91, y: -8 });
+  for (const character of BUILTIN_CHARACTERS) {
+    await store.updateSettings({ skinId: character.id });
+    const restarted = new AppStore(root, bundled);
+    await restarted.init();
+    assert.equal(restarted.current().id, character.id);
+    assert.equal(restarted.current().name, character.name);
+    assert.equal(restarted.settings.scale, 75);
+    assert.equal(restarted.settings.shake, 33);
+    assert.equal(restarted.settings.positionLocked, true);
+    assert.deepEqual(restarted.position, { x: 91, y: -8 });
+  }
+});
+
+test('editing any bundled character creates a custom copy and keeps every original unchanged', async t => {
+  const { root, store } = await fixture(t);
+  for (const character of BUILTIN_CHARACTERS) {
+    await store.updateSettings({ skinId: character.id });
+    const source = store.resolveAsset(character.id, 'base.png')!;
+    const original = await fs.readFile(source);
+    const originalEyes = store.current().rig.eyes;
+    await store.patchAsset('base.png', { offsetX: 13 });
+    const copy = store.current();
+    assert.equal(copy.builtin, false);
+    assert.equal(copy.name, `${character.name} 사본`);
+    assert.equal(copy.assets['base.png'].offsetX, 13);
+    assert.deepEqual(copy.rig.eyes, originalEyes);
+    assert.deepEqual(await fs.readFile(store.resolveAsset(copy.id, 'base.png')!), original);
+    await store.updateSettings({ skinId: character.id });
+    assert.equal(store.current().assets['base.png'].offsetX, 0);
+    assert.deepEqual(await fs.readFile(source), original);
+  }
+  const restarted = new AppStore(root, bundled);
+  await restarted.init();
+  assert.equal(restarted.list().filter(s => !s.builtin).length, 5);
+  assert.equal(restarted.list().filter(s => s.builtin).length, 5);
+});
+
+test('user folders cannot shadow bundled character IDs or resolve arbitrary paths', async t => {
+  const { root, store } = await fixture(t);
+  for (const character of BUILTIN_CHARACTERS) {
+    const directory = path.join(root, 'skins', character.id);
+    await fs.mkdir(directory);
+    await fs.writeFile(path.join(directory, 'skin.json'), JSON.stringify({ version: 1, name: '위장 스킨', rig: {}, assets: {} }));
+  }
+  const restarted = new AppStore(root, bundled);
+  await restarted.init();
+  assert.deepEqual(restarted.list(), store.list());
+  for (const id of ['builtin-unknown', 'builtin-../usagi', '../characters/usagi']) {
+    await assert.rejects(restarted.updateSettings({ skinId: id }));
+    assert.equal(restarted.resolveAsset(id, 'base.png'), undefined);
+  }
 });

@@ -1,7 +1,7 @@
 {
   "name": "typebuddy",
   "productName": "TypeBuddy",
-  "version": "0.1.2",
+  "version": "1.0.2",
   "private": true,
   "description": "키보드와 마우스를 따라 움직이는 나만의 데스크톱 펫",
   "author": "TypeBuddy",
@@ -40,7 +40,8 @@
     "directories": { "output": "release" },
     "files": ["dist/**/*", "package.json"],
     "extraResources": [
-      { "from": "parts_image", "to": "default-skin", "filter": ["*.png", "rig.json"] }
+      { "from": "parts_image", "to": "default-skin", "filter": ["*.png", "rig.json"] },
+      { "from": "characters", "to": "characters", "filter": ["**/*.png", "**/rig.json"] }
     ],
     "asar": true,
     "mac": {

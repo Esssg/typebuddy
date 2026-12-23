@@ -1,4 +1,5 @@
 import { CORE_SLOTS, DEFAULT_SETTINGS, KEY_DEFINITIONS, MOUSE_SLOTS } from '../shared/defaults';
+import { isBuiltinSkinId } from '../shared/characters';
 import { inflateSync } from 'node:zlib';
 import type { AppSettings, AssetTransform, KeyPose, Point, RigPatch, SkinRig } from '../shared/types';
 
@@ -20,7 +21,7 @@ export function validName(v: unknown): string {
   return v.trim();
 }
 export function validId(v: unknown): string {
-  if (typeof v !== 'string' || !/^(default|skin-[a-zA-Z0-9-]{1,64})$/.test(v)) throw new Error('스킨 ID가 올바르지 않습니다.');
+  if (typeof v !== 'string' || (!isBuiltinSkinId(v) && !/^skin-[a-zA-Z0-9-]{1,64}$/.test(v))) throw new Error('스킨 ID가 올바르지 않습니다.');
   return v;
 }
 export function validSlot(v: unknown): string {
@@ -97,6 +98,18 @@ export function rigPatch(raw: unknown): RigPatch {
   if (v.mouse_arm_side !== undefined) {
     if (v.mouse_arm_side !== 'left' && v.mouse_arm_side !== 'right') throw new Error('마우스 팔이 올바르지 않습니다.');
     out.mouse_arm_side = v.mouse_arm_side;
+  }
+  if (v.arm_attachment !== undefined) {
+    const attachment = record(v.arm_attachment);
+    const shoulders = record(attachment.source_shoulders), contacts = record(attachment.idle_contacts);
+    out.arm_attachment = {
+      source_shoulders: { left: point(shoulders.left), right: point(shoulders.right) },
+      idle_contacts: { left: point(contacts.left), right: point(contacts.right) },
+    };
+    if (attachment.source_mouse_joints !== undefined) {
+      const joints = record(attachment.source_mouse_joints);
+      out.arm_attachment.source_mouse_joints = { elbow: point(joints.elbow), wrist: point(joints.wrist) };
+    }
   }
   if (v.keys !== undefined) {
     out.keys = {};

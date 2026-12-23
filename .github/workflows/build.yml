@@ -15,7 +15,8 @@ concurrency:
 jobs:
   mac:
     name: macOS arm64
-    runs-on: macos-15
+    # Keep producing arm64 binaries while avoiding the arm64 runner capacity queue.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
@@ -111,6 +112,10 @@ jobs:
           (cd release-assets && sha256sum *.exe *.zip > SHA256SUMS.txt)
           cat > release-notes.md <<'EOF'
           TypeBuddy 미리보기 버전입니다.
+
+          **기본 → 캐릭터**에서 치이카와·우사기·하치와레·모몽가·랏코를 선택할 수 있습니다. 캐릭터 이미지와 움직임이 함께 전환되며 선택은 자동으로 저장됩니다. 다섯 캐릭터는 설치 파일에 모두 포함되어 있습니다.
+
+          다섯 캐릭터의 팔은 몸 양옆에서 이어집니다. 마우스를 잡을 때 손목이 뒤로 꺾이지 않도록 팔꿈치와 아래팔 방향을 맞췄으며, 마우스 이동과 좌우 클릭에도 적용됩니다.
 
           - **Windows x64**: `windows-x64-setup.exe` 파일을 다운로드하고 실행해 설치하세요. Node.js나 개발 도구는 필요하지 않습니다.
           - **Apple Silicon Mac**: `mac-arm64-preview.zip`을 풀고 TypeBuddy.app을 응용 프로그램 폴더로 옮기세요. 다른 앱의 키보드·마우스 반응에는 입력 모니터링 권한이 필요합니다.

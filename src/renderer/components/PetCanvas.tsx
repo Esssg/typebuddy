@@ -4,6 +4,7 @@ import type { AppSettings, InputEvent, Point, Skin, SkinAsset } from '../../shar
 import { clamp, createInputState, keyForArm, mouseHandAsset, reduceInput, shakeTransform } from '../../core/input';
 import type { PetInputState } from '../../core/input';
 import { solveArm } from '../../core/kinematics';
+import { attachArm, placeArmSegment, type ArmAttachment, type ArmSegment } from '../../core/arm-attachment';
 
 export interface PetCanvasHandle {
   consume(event: InputEvent): void;
@@ -68,13 +69,47 @@ function loadSprite(url: string): Promise<Sprite | null> {
   return result;
 }
 
-function transformAsset(ctx: CanvasRenderingContext2D, asset: SkinAsset, sprite: Sprite, canvas: { width: number; height: number }) {
+type SpritePlacement = ArmAttachment | ArmSegment;
+
+function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, attachment?: SpritePlacement | null) {
+  const draw = () => ctx.drawImage(sprite.source, sprite.x, sprite.y, sprite.width, sprite.height);
+  if (!attachment) { draw(); return; }
+  const { normal: [nx, ny] } = attachment;
+  // Both halves meet on a line that the affine transform leaves unchanged.
+  // The distal half contains the original hand, so keys and mouse stay in place.
+  const extent = 32768;
+  const clipHalf = ([x, y]: Point, direction: number) => {
+    ctx.beginPath();
+    ctx.moveTo(x - ny * extent, y + nx * extent);
+    ctx.lineTo(x + ny * extent, y - nx * extent);
+    ctx.lineTo(x + ny * extent + nx * extent * direction, y - nx * extent + ny * extent * direction);
+    ctx.lineTo(x - ny * extent + nx * extent * direction, y + nx * extent + ny * extent * direction);
+    ctx.closePath(); ctx.clip();
+  };
+  if (attachment.kind === 'segment') {
+    ctx.save();
+    if (attachment.clipRoot) clipHalf(attachment.shoulder, -1);
+    ctx.transform(...attachment.matrix); draw();
+    ctx.restore(); return;
+  }
+  for (const direction of [1, -1]) {
+    ctx.save();
+    clipHalf(attachment.boundary, direction);
+    // Artwork behind the old root must not stretch past the new body joint.
+    if (direction === 1) clipHalf(attachment.shoulder, -1);
+    if (direction === 1) ctx.transform(...attachment.matrix);
+    draw();
+    ctx.restore();
+  }
+}
+
+function transformAsset(ctx: CanvasRenderingContext2D, asset: SkinAsset, sprite: Sprite, canvas: { width: number; height: number }, attachment?: SpritePlacement | null) {
   const scale = clamp(asset.scale ?? 1, 0.1, 4);
   const cx = canvas.width / 2, cy = canvas.height / 2;
   ctx.save();
   ctx.translate(asset.offsetX || 0, asset.offsetY || 0);
   ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy);
-  ctx.drawImage(sprite.source, sprite.x, sprite.y, sprite.width, sprite.height);
+  drawSprite(ctx, sprite, attachment);
   ctx.restore();
 }
 
@@ -152,11 +187,11 @@ export const PetCanvas = forwardRef<PetCanvasHandle, PetCanvasProps>(function Pe
     ctx.save();
     ctx.translate(width / 2 + shake.x, height / 2 + shake.y);
     ctx.rotate(shake.rotation); ctx.translate(-width / 2, -height / 2);
-    const draw = (file: string, offset: Point = [0, 0]): boolean => {
+    const draw = (file: string, offset: Point = [0, 0], attachment?: SpritePlacement | null): boolean => {
       const asset = skin.assets[file], sprite = spritesRef.current[file];
       if (!asset || !sprite) return false;
       ctx.save(); ctx.translate(offset[0], offset[1]);
-      transformAsset(ctx, asset, sprite, skin.rig.canvas);
+      transformAsset(ctx, asset, sprite, skin.rig.canvas, attachment);
       ctx.restore(); return true;
     };
     draw('base.png');
@@ -174,28 +209,41 @@ export const PetCanvas = forwardRef<PetCanvasHandle, PetCanvasProps>(function Pe
       draw(file, offset);
     }
     const side = skin.rig.mouse_arm_side;
+    const attachment = skin.rig.arm_attachment;
+    const drawIdle = (arm: 'left' | 'right') => draw(`hand_${arm}_idle.png`, [0, 0], attachment && attachArm(
+      attachment.source_shoulders[arm], skin.rig.pivots[`shoulder_${arm}`], attachment.idle_contacts[arm],
+    ));
     const hasMouse = ['mouse_upper_arm.png', 'mouse_forearm.png', 'mouse_hand.png'].every(file => spritesRef.current[file]);
     for (const current of ['left', 'right'] as const) {
       const code = keyForArm(state, settings, skin.rig, current);
       const selected = code ? skin.rig.keys[code] : undefined;
       if (code) {
-        if (!selected || !draw(selected.file)) draw(`hand_${current}_idle.png`);
+        const root = attachment && selected?.contact ? attachArm(
+          selected.shoulder ?? attachment.source_shoulders[current], skin.rig.pivots[`shoulder_${current}`], selected.contact,
+        ) : null;
+        if (!selected || !draw(selected.file, [0, 0], root)) drawIdle(current);
       } else if (hasMouse && current === side) {
         const pivots = skin.rig.pivots;
         const shoulder = pivots[`shoulder_${side}`], elbow = pivots.mouse_elbow, wrist = pivots.mouse_wrist;
+        const sourceJoints = attachment?.source_mouse_joints;
         const handRange = settings.handEnabled && !settings.paused ? settings.handRange : 0;
         const arm = solveArm(shoulder, elbow, wrist, [
           wrist[0] + pointer[0] * width * 0.018 * handRange,
           wrist[1] + pointer[1] * height * 0.013 * handRange,
         ]);
         ctx.save();
-        pivot(ctx, shoulder, arm.shoulder); draw('mouse_upper_arm.png');
-        pivot(ctx, elbow, arm.elbow); draw('mouse_forearm.png');
+        pivot(ctx, shoulder, arm.shoulder);
+        const upper = attachment ? (sourceJoints
+          ? placeArmSegment(attachment.source_shoulders[side], sourceJoints.elbow, shoulder, elbow, true)
+          : attachArm(attachment.source_shoulders[side], shoulder, elbow, 10)) : null;
+        draw('mouse_upper_arm.png', [0, 0], upper);
+        pivot(ctx, elbow, arm.elbow);
+        draw('mouse_forearm.png', [0, 0], sourceJoints && placeArmSegment(sourceJoints.elbow, sourceJoints.wrist, elbow, wrist));
         pivot(ctx, wrist, arm.wrist);
         const hand = mouseHandAsset(state, settings, now);
         if (!draw(hand)) draw('mouse_hand.png');
         ctx.restore();
-      } else draw(`hand_${current}_idle.png`);
+      } else drawIdle(current);
     }
     draw('foreground.png');
     ctx.restore();

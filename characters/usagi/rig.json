@@ -1,0 +1,920 @@
+{
+  "canvas": {
+    "width": 1024,
+    "height": 1024,
+    "format": "RGBA PNG",
+    "origin": "top-left",
+    "units": "pixels"
+  },
+  "side_convention": "viewer / screen",
+  "pivots": {
+    "shoulder_left": [
+      393,
+      548
+    ],
+    "shoulder_right": [
+      631,
+      548
+    ],
+    "mouse_elbow": [
+      327,
+      639
+    ],
+    "mouse_wrist": [
+      303.97,
+      659.52
+    ]
+  },
+  "eyes": [
+    {
+      "side": "left",
+      "center": [
+        451.5,
+        369
+      ],
+      "bbox": [
+        427,
+        345,
+        476,
+        393
+      ]
+    },
+    {
+      "side": "right",
+      "center": [
+        579,
+        369
+      ],
+      "bbox": [
+        555,
+        345,
+        603,
+        393
+      ]
+    }
+  ],
+  "mouse_arm_side": "left",
+  "mouse_joint_overlap_radius": 7.5,
+  "render_order": [
+    "base.png",
+    "pupil_left.png",
+    "pupil_right.png",
+    "selected_left_full_arm_or_mouse_upper_arm",
+    "mouse_forearm.png",
+    "selected_mouse_hand",
+    "selected_right_full_arm"
+  ],
+  "keys": {
+    "a": {
+      "file": "key_a.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        631.9,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          643.37,
+          708.83
+        ],
+        [
+          621.74,
+          708.83
+        ],
+        [
+          620.54,
+          689.93
+        ],
+        [
+          641.94,
+          689.93
+        ]
+      ]
+    },
+    "b": {
+      "file": "key_b.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        522.9,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          533.67,
+          685.78
+        ],
+        [
+          512.32,
+          685.78
+        ],
+        [
+          512.24,
+          666.88
+        ],
+        [
+          533.37,
+          666.88
+        ]
+      ]
+    },
+    "c": {
+      "file": "key_c.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        570.63,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          581.65,
+          685.78
+        ],
+        [
+          560.3,
+          685.78
+        ],
+        [
+          559.72,
+          666.88
+        ],
+        [
+          580.85,
+          666.88
+        ]
+      ]
+    },
+    "d": {
+      "file": "key_d.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        583.56,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          594.78,
+          708.83
+        ],
+        [
+          573.15,
+          708.83
+        ],
+        [
+          572.45,
+          689.93
+        ],
+        [
+          593.85,
+          689.93
+        ]
+      ]
+    },
+    "e": {
+      "file": "key_e.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        590.67,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          602.05,
+          731.88
+        ],
+        [
+          580.16,
+          731.88
+        ],
+        [
+          579.39,
+          712.98
+        ],
+        [
+          601.07,
+          712.98
+        ]
+      ]
+    },
+    "f": {
+      "file": "key_f.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        559.39,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          570.48,
+          708.83
+        ],
+        [
+          548.85,
+          708.83
+        ],
+        [
+          548.4,
+          689.93
+        ],
+        [
+          569.81,
+          689.93
+        ]
+      ]
+    },
+    "g": {
+      "file": "key_g.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        535.21,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          546.18,
+          708.83
+        ],
+        [
+          524.56,
+          708.83
+        ],
+        [
+          524.36,
+          689.93
+        ],
+        [
+          545.76,
+          689.93
+        ]
+      ]
+    },
+    "h": {
+      "file": "key_h.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        511.04,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          521.89,
+          708.83
+        ],
+        [
+          500.26,
+          708.83
+        ],
+        [
+          500.31,
+          689.93
+        ],
+        [
+          521.71,
+          689.93
+        ]
+      ]
+    },
+    "i": {
+      "file": "key_i.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        468.29,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          479.05,
+          731.88
+        ],
+        [
+          457.15,
+          731.88
+        ],
+        [
+          457.64,
+          712.98
+        ],
+        [
+          479.31,
+          712.98
+        ]
+      ]
+    },
+    "j": {
+      "file": "key_j.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        486.87,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          497.59,
+          708.83
+        ],
+        [
+          475.97,
+          708.83
+        ],
+        [
+          476.26,
+          689.93
+        ],
+        [
+          497.67,
+          689.93
+        ]
+      ]
+    },
+    "k": {
+      "file": "key_k.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        462.7,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          473.29,
+          708.83
+        ],
+        [
+          451.67,
+          708.83
+        ],
+        [
+          452.22,
+          689.93
+        ],
+        [
+          473.62,
+          689.93
+        ]
+      ]
+    },
+    "l": {
+      "file": "key_l.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        438.53,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          449,
+          708.83
+        ],
+        [
+          427.37,
+          708.83
+        ],
+        [
+          428.17,
+          689.93
+        ],
+        [
+          449.57,
+          689.93
+        ]
+      ]
+    },
+    "m": {
+      "file": "key_m.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        475.17,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          485.69,
+          685.78
+        ],
+        [
+          464.33,
+          685.78
+        ],
+        [
+          464.76,
+          666.88
+        ],
+        [
+          485.89,
+          666.88
+        ]
+      ]
+    },
+    "n": {
+      "file": "key_n.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        499.03,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          509.68,
+          685.78
+        ],
+        [
+          488.33,
+          685.78
+        ],
+        [
+          488.5,
+          666.88
+        ],
+        [
+          509.63,
+          666.88
+        ]
+      ]
+    },
+    "o": {
+      "file": "key_o.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        443.81,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          454.44,
+          731.88
+        ],
+        [
+          432.55,
+          731.88
+        ],
+        [
+          433.29,
+          712.98
+        ],
+        [
+          454.96,
+          712.98
+        ]
+      ]
+    },
+    "p": {
+      "file": "key_p.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        419.33,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          429.84,
+          731.88
+        ],
+        [
+          407.95,
+          731.88
+        ],
+        [
+          408.93,
+          712.98
+        ],
+        [
+          430.61,
+          712.98
+        ]
+      ]
+    },
+    "q": {
+      "file": "key_q.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        639.62,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          651.25,
+          731.88
+        ],
+        [
+          629.36,
+          731.88
+        ],
+        [
+          628.1,
+          712.98
+        ],
+        [
+          649.77,
+          712.98
+        ]
+      ]
+    },
+    "r": {
+      "file": "key_r.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        566.19,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          577.45,
+          731.88
+        ],
+        [
+          555.56,
+          731.88
+        ],
+        [
+          555.04,
+          712.98
+        ],
+        [
+          576.71,
+          712.98
+        ]
+      ]
+    },
+    "s": {
+      "file": "key_s.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        607.73,
+        699.38
+      ],
+      "key_polygon": [
+        [
+          619.07,
+          708.83
+        ],
+        [
+          597.45,
+          708.83
+        ],
+        [
+          596.5,
+          689.93
+        ],
+        [
+          617.9,
+          689.93
+        ]
+      ]
+    },
+    "t": {
+      "file": "key_t.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        541.71,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          552.85,
+          731.88
+        ],
+        [
+          530.95,
+          731.88
+        ],
+        [
+          530.69,
+          712.98
+        ],
+        [
+          552.36,
+          712.98
+        ]
+      ]
+    },
+    "u": {
+      "file": "key_u.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        492.76,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          503.65,
+          731.88
+        ],
+        [
+          481.75,
+          731.88
+        ],
+        [
+          481.99,
+          712.98
+        ],
+        [
+          503.66,
+          712.98
+        ]
+      ]
+    },
+    "v": {
+      "file": "key_v.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        546.77,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          557.66,
+          685.78
+        ],
+        [
+          536.31,
+          685.78
+        ],
+        [
+          535.98,
+          666.88
+        ],
+        [
+          557.11,
+          666.88
+        ]
+      ]
+    },
+    "w": {
+      "file": "key_w.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        615.14,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          626.65,
+          731.88
+        ],
+        [
+          604.76,
+          731.88
+        ],
+        [
+          603.74,
+          712.98
+        ],
+        [
+          625.42,
+          712.98
+        ]
+      ]
+    },
+    "x": {
+      "file": "key_x.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        594.5,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          605.64,
+          685.78
+        ],
+        [
+          584.29,
+          685.78
+        ],
+        [
+          583.47,
+          666.88
+        ],
+        [
+          604.6,
+          666.88
+        ]
+      ]
+    },
+    "y": {
+      "file": "key_y.png",
+      "arm": "left",
+      "shoulder": [
+        400,
+        615
+      ],
+      "contact": [
+        517.24,
+        722.43
+      ],
+      "key_polygon": [
+        [
+          528.25,
+          731.88
+        ],
+        [
+          506.35,
+          731.88
+        ],
+        [
+          506.34,
+          712.98
+        ],
+        [
+          528.01,
+          712.98
+        ]
+      ]
+    },
+    "z": {
+      "file": "key_z.png",
+      "arm": "right",
+      "shoulder": [
+        606,
+        615
+      ],
+      "contact": [
+        618.37,
+        676.33
+      ],
+      "key_polygon": [
+        [
+          629.64,
+          685.78
+        ],
+        [
+          608.28,
+          685.78
+        ],
+        [
+          607.21,
+          666.88
+        ],
+        [
+          628.34,
+          666.88
+        ]
+      ]
+    }
+  },
+  "modes": {
+    "idle": [
+      "hand_left_idle.png",
+      "hand_right_idle.png"
+    ],
+    "typing": "replace only the corresponding full idle arm with key_X.png",
+    "mouse": "hide hand_left_idle.png; render mouse_upper_arm.png, mouse_forearm.png, mouse_hand.png",
+    "click": "replace mouse_hand.png with mouse_left_down.png OR mouse_right_down.png"
+  },
+  "asset_revision": 2,
+  "mouse_character_hand": "right",
+  "mouse_joint_overlap": {
+    "elbow_radius": 8,
+    "wrist_radius": 7.5,
+    "plane_overlap": 6
+  },
+  "keyboard": {
+    "rotation_degrees": 180,
+    "faces": "character",
+    "space_row": "screen top / near character",
+    "number_row": "screen bottom / near viewer",
+    "labels_rotation_degrees": 180,
+    "mirrored": false
+  },
+  "character": {
+    "id": "01_rabbit",
+    "label": "1번 · 토끼",
+    "fill": [
+      250,
+      239,
+      219
+    ],
+    "outline": [
+      80,
+      38,
+      20
+    ]
+  },
+  "common_layout_revision": 4,
+  "arm_attachment": {
+    "source_shoulders": {
+      "left": [
+        400,
+        615
+      ],
+      "right": [
+        606,
+        615
+      ]
+    },
+    "idle_contacts": {
+      "left": [
+        453,
+        646
+      ],
+      "right": [
+        553,
+        646
+      ]
+    },
+    "source_mouse_joints": {
+      "elbow": [
+        344.35,
+        646.48
+      ],
+      "wrist": [
+        303.97,
+        659.52
+      ]
+    }
+  }
+}

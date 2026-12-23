@@ -2,6 +2,7 @@ import type { BrowserWindow } from 'electron';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import type { AppState, InputEvent } from '../shared/types';
+import { BUILTIN_CHARACTERS } from '../shared/characters';
 
 /** Runs only in an explicitly requested, isolated test profile. No debugger port. */
 export async function desktopCheck(options:{pet:BrowserWindow;settings:BrowserWindow;state:()=>AppState;sendInput:(event:InputEvent)=>void;report:string}):Promise<boolean>{
@@ -23,6 +24,56 @@ export async function desktopCheck(options:{pet:BrowserWindow;settings:BrowserWi
     await wait(async()=>!pet.webContents.isLoading()&&await pet.webContents.executeJavaScript("!!document.querySelector('canvas') && document.querySelector('canvas').getContext('2d').getImageData(512,300,1,1).data[3]>0"),'pet images');
     assert(Object.keys(state().skin.assets).length===36,'Bundled 36 images must load');
     checks.push('Two real desktop windows, isolated preload bridge and 36 image assets');
+    assert(state().skins.filter(skin=>skin.builtin).length===5,'All five bundled characters must load');
+    await wait(()=>settings.webContents.executeJavaScript("document.querySelectorAll('.tb-character-art canvas').length===5 && [...document.querySelectorAll('.tb-character-art canvas')].every(canvas=>canvas.getContext('2d').getImageData(512,300,1,1).data[3]>0)"),'five character thumbnails');
+    await settings.webContents.executeJavaScript("window.typebuddy.updateSettings({shake:0,eyesEnabled:false,handEnabled:false})");
+    await fs.mkdir(path.dirname(report),{recursive:true});
+    const characterFrames=new Set<string>();
+    for(const character of BUILTIN_CHARACTERS){
+      await settings.webContents.executeJavaScript(`document.querySelector('.tb-character-option[aria-label=${JSON.stringify(character.name)}]').click()`);
+      await wait(()=>state().skin.id===character.id&&settings.webContents.executeJavaScript(`document.querySelector('.tb-character-option[aria-label=${JSON.stringify(character.name)}]').getAttribute('aria-pressed')==='true'`),'selected '+character.name);
+      await new Promise(r=>setTimeout(r,500));
+      assert(await pet.webContents.executeJavaScript(`document.querySelector('canvas').getAttribute('aria-label')===${JSON.stringify(character.name+' 캐릭터')}`),'Desktop canvas must switch to '+character.name);
+      assert(await settings.webContents.executeJavaScript(`document.querySelector('.tb-preview-canvas canvas').getAttribute('aria-label')===${JSON.stringify(character.name+' 캐릭터')}`),'Settings preview must switch to '+character.name);
+      characterFrames.add(await pixels());
+      await fs.writeFile(path.join(path.dirname(report),`character-${character.id}.png`),(await pet.webContents.capturePage()).toPNG());
+      settings.hide();
+      await settings.webContents.executeJavaScript("window.typebuddy.updateSettings({handEnabled:true,handRange:2,trackingSensitivity:2})");
+      pet.webContents.send('typebuddy:input',{type:'reset'} satisfies InputEvent);
+      for(const [label,x,y] of [['top-left',-1,-1],['top-right',1,-1],['bottom-left',-1,1],['bottom-right',1,1]] as const){
+        pet.webContents.send('typebuddy:input',{type:'pointer',x,y,moved:true} satisfies InputEvent);
+        await new Promise(r=>setTimeout(r,600));
+        assert(await pixels()!==[...characterFrames].at(-1), 'Mouse tracking must move '+character.name);
+        await fs.writeFile(path.join(path.dirname(report),`mouse-${character.id}-${label}.png`),(await pet.webContents.capturePage()).toPNG());
+      }
+      await settings.webContents.executeJavaScript("window.typebuddy.updateSettings({handEnabled:false,handRange:1,trackingSensitivity:1})");
+      pet.webContents.send('typebuddy:input',{type:'reset'} satisfies InputEvent);await frame();
+      const neutral=await pixels();
+      const mouseURL=state().skin.assets['mouse_hand.png'].url;
+      assert(await pet.webContents.executeJavaScript(`(async()=>{
+        const image=new Image();image.crossOrigin='anonymous';image.src=${JSON.stringify(mouseURL)};await image.decode();
+        const source=document.createElement('canvas');source.width=1024;source.height=1024;
+        source.getContext('2d').drawImage(image,0,0);
+        const expected=source.getContext('2d').getImageData(225,680,82,79).data;
+        const actual=document.querySelector('canvas').getContext('2d').getImageData(225,680,82,79).data;
+        for(let i=0;i<expected.length;i+=4)if(expected[i+3]===255&&
+          (actual[i]!==expected[i]||actual[i+1]!==expected[i+1]||actual[i+2]!==expected[i+2]||actual[i+3]!==255))return false;
+        return true;
+      })().catch(error=>{throw new Error(String(error))})`),'Wrist correction must preserve the original mouse pixels for '+character.name);
+      for(const button of ['left','right'] as const){
+        pet.webContents.send('typebuddy:input',{type:'button',button,phase:'down'} satisfies InputEvent);await frame();
+        assert(await pixels()!==neutral,button+' click must change '+character.name+' hand');
+        await fs.writeFile(path.join(path.dirname(report),`mouse-${character.id}-${button}-click.png`),(await pet.webContents.capturePage()).toPNG());
+        pet.webContents.send('typebuddy:input',{type:'button',button,phase:'up'} satisfies InputEvent);await frame();
+        assert(await pixels()===neutral,'Releasing '+button+' must restore '+character.name+' neutral wrist');
+      }
+    }
+    assert(characterFrames.size===5,'Each character must render different artwork');
+    await settings.webContents.executeJavaScript("document.querySelector('.tb-character-option[aria-label=치이카와]').click()");
+    await wait(()=>state().skin.id==='default','restore Chiikawa');
+    await new Promise(r=>setTimeout(r,500));
+    checks.push('All five character buttons and layered thumbnails load; real clicks switch both settings preview and desktop artwork');
+    checks.push('All five mouse arms render at four tracking extremes and both click poses; button release restores the same wrist and mouse');
     await settings.webContents.executeJavaScript("[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==='크게').click()");
     await wait(()=>state().settings.scale===150,'size setting');
     assert(pet.getBounds().width>360,'Size preset must resize the native pet window');
@@ -62,7 +113,7 @@ export async function desktopCheck(options:{pet:BrowserWindow;settings:BrowserWi
     settings.show();settings.focus();
     await wait(()=>settings.isFocused(),'focused settings window');
     await frame();
-    const previewPixels=()=>settings.webContents.executeJavaScript("document.querySelector('canvas').toDataURL()");
+    const previewPixels=()=>settings.webContents.executeJavaScript("document.querySelector('.tb-preview-canvas canvas').toDataURL()");
     const previewIdle=await previewPixels();
     const petBeforeLocal=await pixels();
     await settings.webContents.executeJavaScript("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ㅏ',code:'KeyK'}));");

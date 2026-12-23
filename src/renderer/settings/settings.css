@@ -39,6 +39,20 @@
 .tb-card-heading h2{display:inline;margin:0;font-size:14px;font-weight:680;letter-spacing:-.3px}
 .tb-card-heading p{margin:3px 0 0;font-size:11px;color:#7f8777;line-height:1.6}
 .tb-heading-icon{display:inline-flex;vertical-align:-4px;margin-right:7px;color:#868e7c}
+.tb-character-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tb-character-option{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;padding:7px 3px 12px;border:1px solid #e7e9e1;border-radius:10px;background:#fafbf8;color:#747d69;transition:background .15s,border-color .15s,box-shadow .15s}
+.tb-character-option:hover{background:#f5f6ef;border-color:#cbd1c0}
+.tb-character-option.selected{background:#fbf5ee;border-color:#c99567;color:#925f37;box-shadow:0 0 0 1px #c9956720}
+.tb-character-option:focus-visible{outline:2px solid #b5845d;outline-offset:3px}
+.tb-character-option:disabled{cursor:wait}
+.tb-character-art{display:block;position:relative;width:100%;aspect-ratio:1/1;pointer-events:none}
+.tb-character-art canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.tb-character-name{font-size:11px;font-weight:600;white-space:nowrap}
+.tb-character-selected{display:flex;align-items:center;justify-content:center;position:absolute;top:6px;right:6px;width:17px;height:17px;border-radius:50%;background:transparent;color:white}
+.tb-character-option.selected .tb-character-selected{background:#b5845d}
+.tb-character-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:11px;color:#7f8777;font-size:10px;line-height:1.8}
+.tb-character-footer>span{min-width:0}
+@media(max-width:1000px){.tb-character-grid{gap:5px}.tb-character-option{padding:6px 1px 10px}.tb-character-name{font-size:10px}.tb-character-selected{top:3px;right:3px;width:14px;height:14px}.tb-character-footer{align-items:flex-start;flex-direction:column;gap:3px}}
 .tb-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:17px}
 .tb-presets button{background:#fafbf8;border:1px solid #e7e9e1;border-radius:8px;display:flex;gap:9px;align-items:center;justify-content:center;flex-direction:column;color:#93998b;min-height:78px;font-size:11px;position:relative}
 .tb-size-dot{display:inline-block;border:1.5px solid currentColor;border-radius:36% 36% 42% 42%;background:#fff}

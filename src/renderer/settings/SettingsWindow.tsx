@@ -257,6 +257,20 @@ export default function SettingsWindow() {
   const reset = (section: 'basic' | 'input' | 'all') => setConfirm({ title: section === 'all' ? '설정을 모두 초기화할까요?' : '이 분류의 설정을 초기화할까요?', detail: '등록한 이미지와 스킨은 유지됩니다. 설정값만 처음 상태로 돌아갑니다.', action: () => window.typebuddy.resetSettings(section) });
 
   const renderBasic = () => <>
+    <Card title="캐릭터" subtitle="함께할 친구를 골라보세요. 선택하면 바로 바뀌어요." icon="spark">
+      <div className="tb-character-grid" role="group" aria-label="캐릭터 선택">
+        {state.skins.filter(skin => skin.builtin).map(character => <button
+          type="button" key={character.id} className={`tb-character-option ${state.skin.id === character.id ? 'selected' : ''}`}
+          aria-label={character.name} aria-pressed={state.skin.id === character.id} disabled={busy}
+          onClick={() => { if (state.skin.id !== character.id) void perform(() => window.typebuddy.selectSkin(character.id)); }}
+        >
+          <span className="tb-character-art" aria-hidden="true">{character.preview && <PetCanvas skin={{ ...character, ...character.preview }} settings={{ ...settings, scale: 100, paused: true, eyesEnabled: false, handEnabled: false }}/>}</span>
+          <span className="tb-character-name">{character.name}</span>
+          <span className="tb-character-selected" aria-hidden="true">{state.skin.id === character.id ? <Icon name="check" size={12}/> : null}</span>
+        </button>)}
+      </div>
+      <div className="tb-character-footer"><span>{state.skin.builtin ? '이미지와 움직임이 함께 바뀌고, 선택은 자동으로 저장돼요.' : `현재 ‘${state.skin.name}’ 사용자 스킨을 사용하고 있어요.`}</span><Button kind="quiet" icon="image" onClick={() => changeTab('images')}>내 스킨 관리</Button></div>
+    </Card>
     <Card title="크기" subtitle="작업 공간에 어울리는 크기를 골라보세요." icon="sliders">
       <div className="tb-presets">{[{ label: '작게', value: 50 }, { label: '보통', value: 100 }, { label: '크게', value: 150 }, { label: '아주 크게', value: 200 }].map(item => <button type="button" key={item.value} className={settings.scale === item.value ? 'selected' : ''} onClick={() => update({ scale: item.value })}><span className="tb-size-dot" style={{ width: 10 + item.value / 15, height: 10 + item.value / 15 }}/><span>{item.label}</span></button>)}</div>
       <Range label="직접 조절" min={25} max={250} value={settings.scale} unit="%" onChange={value => update({ scale: value })}/>
@@ -308,8 +322,8 @@ export default function SettingsWindow() {
   };
 
   const renderImages = () => <>
-    <Card title="내 스킨" subtitle="기본 스킨을 편집하면 나만의 사본으로 저장돼요." className="tb-skin-card">
-      <div className="tb-skin-selector"><select aria-label="스킨 선택" value={state.skin.id} onChange={e => perform(() => window.typebuddy.selectSkin(e.target.value))}>{state.skins.map(skin => <option key={skin.id} value={skin.id}>{skin.name}{skin.builtin ? ' · 기본' : ''}</option>)}</select><Button icon="plus" onClick={() => setNaming({ kind: 'new', value: '' })}>새로 만들기</Button></div>
+    <Card title="내 스킨" subtitle="기본 제공 캐릭터를 편집하면 나만의 사본으로 저장돼요." className="tb-skin-card">
+      <div className="tb-skin-selector"><select aria-label="스킨 선택" value={state.skin.id} onChange={e => perform(() => window.typebuddy.selectSkin(e.target.value))}>{state.skins.map(skin => <option key={skin.id} value={skin.id}>{skin.name}{skin.builtin ? ' · 기본 제공' : ''}</option>)}</select><Button icon="plus" onClick={() => setNaming({ kind: 'new', value: '' })}>새로 만들기</Button></div>
       <div className="tb-skin-tools"><Button kind="quiet" icon="copy" onClick={() => setNaming({ kind: 'duplicate', value: `${state.skin.name} 사본` })}>복제</Button><Button kind="quiet" icon="edit" onClick={() => setNaming({ kind: 'rename', value: state.skin.name })}>이름 변경</Button><span className="tb-tool-spacer"/><Button kind="quiet" icon="download" onClick={() => perform(() => window.typebuddy.importSkin())}>가져오기</Button><Button kind="quiet" icon="upload" onClick={() => perform(() => window.typebuddy.exportSkin())}>내보내기</Button></div>
     </Card>
     <Card title="이미지 연결" subtitle="슬롯을 고르고, 같은 캔버스 크기의 투명 PNG를 넣어주세요." action={<Button icon="folder" onClick={() => perform(() => window.typebuddy.importAssets())} disabled={busy}>일괄 등록</Button>}>

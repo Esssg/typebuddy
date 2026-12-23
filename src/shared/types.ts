@@ -38,6 +38,11 @@ export interface SkinRig {
   eyes: { side: ArmSide; center: Point }[];
   mouse_arm_side: ArmSide;
   keys: Record<string, KeyPose>;
+  arm_attachment?: {
+    source_shoulders: Record<ArmSide, Point>;
+    idle_contacts: Record<ArmSide, Point>;
+    source_mouse_joints?: { elbow: Point; wrist: Point };
+  };
 }
 export interface Skin {
   id: string;
@@ -46,7 +51,7 @@ export interface Skin {
   assets: Record<string, SkinAsset>;
   rig: SkinRig;
 }
-export interface SkinSummary { id: string; name: string; builtin: boolean }
+export interface SkinSummary { id: string; name: string; builtin: boolean; preview?: Pick<Skin, 'assets' | 'rig'> }
 
 export type InputEvent =
   | { type: 'key'; phase: 'down' | 'up'; code: string; repeat?: boolean }

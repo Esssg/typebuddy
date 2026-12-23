@@ -2,6 +2,7 @@ import { promises as fs } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { DEFAULT_SETTINGS, CORE_SLOTS, MOUSE_SLOTS, KEY_DEFINITIONS } from '../shared/defaults';
+import { BUILTIN_CHARACTERS, CHARACTER_PREVIEW_SLOTS, isBuiltinSkinId } from '../shared/characters';
 import type { AppSettings, Skin, SkinRig, SkinSummary, SkinAsset, RigPatch, AssetTransform } from '../shared/types';
 import { ALLOWED_SLOTS, record, settingsPatch, validId, validName, validSlot, validTransform, rigPatch, mergeRig, validatePNG } from './validation';
 
@@ -25,7 +26,11 @@ export class AppStore {
   private skins = new Map<string, StoredSkin>();
   private pending: Promise<unknown> = Promise.resolve();
   constructor(readonly root: string, readonly bundled: string) {}
-  private skinDir(id: string): string { return id === 'default' ? this.bundled : path.join(this.root, 'skins', validId(id)); }
+  private skinDir(id: string): string {
+    const character = BUILTIN_CHARACTERS.find(item => item.id === id);
+    if (character) return character.directory ? path.join(this.bundled, '..', 'characters', character.directory) : this.bundled;
+    return path.join(this.root, 'skins', validId(id));
+  }
   private serial<T>(fn: () => Promise<T>): Promise<T> {
     const result = this.pending.then(fn);
     this.pending = result.catch(() => {});
@@ -33,25 +38,29 @@ export class AppStore {
   }
   async init(): Promise<void> {
     await fs.mkdir(path.join(this.root, 'skins'), { recursive: true });
-    const raw = record(JSON.parse(await fs.readFile(path.join(this.bundled, 'rig.json'), 'utf8')));
-    const rawKeys = record(raw.keys), keys: SkinRig['keys'] = {};
-    for (const def of KEY_DEFINITIONS) {
-      const key = def.code.startsWith('Key') ? def.code.slice(3).toLowerCase() : def.code;
-      if (rawKeys[key]) keys[def.code] = rawKeys[key] as SkinRig['keys'][string];
-    }
     const skeleton: SkinRig = {
       canvas: { width: 1024, height: 1024 },
       pivots: { shoulder_left:[400,615], shoulder_right:[606,615], mouse_elbow:[344.35,646.48], mouse_wrist:[303.97,659.52] },
       eyes: [{side:'left',center:[407.82,331.41]},{side:'right',center:[614.54,333.05]}], mouse_arm_side:'left', keys:{},
     };
-    const builtin: StoredSkin = { version: 1, id: 'default', name: '기본 친구', rig: mergeRig(skeleton, rigPatch({ ...raw, keys })), assets: {} };
-    for (const name of await fs.readdir(this.bundled)) {
-      if (ALLOWED_SLOTS.has(name)) builtin.assets[name] = { file: name, ...IDENTITY };
+    for (const character of BUILTIN_CHARACTERS) {
+      const directory = this.skinDir(character.id);
+      const raw = record(JSON.parse(await fs.readFile(path.join(directory, 'rig.json'), 'utf8')));
+      const rawKeys = record(raw.keys), keys: SkinRig['keys'] = {};
+      for (const def of KEY_DEFINITIONS) {
+        const key = def.code.startsWith('Key') ? def.code.slice(3).toLowerCase() : def.code;
+        if (rawKeys[key]) keys[def.code] = rawKeys[key] as SkinRig['keys'][string];
+      }
+      const builtin: StoredSkin = { version: 1, id: character.id, name: character.name, rig: mergeRig(skeleton, rigPatch({ ...raw, keys })), assets: {} };
+      for (const name of await fs.readdir(directory)) {
+        if (ALLOWED_SLOTS.has(name)) builtin.assets[name] = { file: name, ...IDENTITY };
+      }
+      this.skins.set(character.id, builtin);
     }
-    this.skins.set('default', builtin);
     for (const id of await fs.readdir(path.join(this.root, 'skins'))) {
       try {
         validId(id);
+        if (isBuiltinSkinId(id)) continue;
         const data = record(JSON.parse(await fs.readFile(path.join(this.skinDir(id), 'skin.json'), 'utf8')));
         const skin = await this.validateStoredSkin(data, id, skeleton);
         this.skins.set(id, skin);
@@ -80,15 +89,26 @@ export class AppStore {
     }
     return skin;
   }
-  list(): SkinSummary[] { return [...this.skins.values()].map(s => ({ id: s.id, name: s.name, builtin: s.id === 'default' })); }
-  current(): Skin {
-    const stored = this.skins.get(this.settings.skinId)!;
+  list(): SkinSummary[] {
+    return [...this.skins.values()].map(stored => {
+      const summary: SkinSummary = { id: stored.id, name: stored.name, builtin: isBuiltinSkinId(stored.id) };
+      if (summary.builtin) {
+        const skin = this.view(stored);
+        summary.preview = { rig: { ...skin.rig, keys: {} }, assets: Object.fromEntries(
+          CHARACTER_PREVIEW_SLOTS.filter(slot => skin.assets[slot]).map(slot => [slot, skin.assets[slot]]),
+        ) };
+      }
+      return summary;
+    });
+  }
+  current(): Skin { return this.view(this.skins.get(this.settings.skinId)!); }
+  private view(stored: StoredSkin): Skin {
     const assets: Record<string, SkinAsset> = {};
     for (const [slot, item] of Object.entries(stored.assets)) assets[slot] = { ...item, url: `typebuddy-asset://skin/${stored.id}/${slot}?v=${encodeURIComponent(item.file)}` };
-    return { id: stored.id, name: stored.name, builtin: stored.id === 'default', rig: structuredClone(stored.rig), assets };
+    return { id: stored.id, name: stored.name, builtin: isBuiltinSkinId(stored.id), rig: structuredClone(stored.rig), assets };
   }
   resolveAsset(id: string, slot: string): string | undefined {
-    if (!/^(default|skin-[a-zA-Z0-9-]{1,64})$/.test(id) || !ALLOWED_SLOTS.has(slot)) return;
+    if (!this.skins.has(id) || !ALLOWED_SLOTS.has(slot)) return;
     const item = this.skins.get(id)?.assets[slot];
     return item ? path.join(this.skinDir(id), item.file) : undefined;
   }
@@ -123,7 +143,7 @@ export class AppStore {
   }
   private async editable(): Promise<StoredSkin> {
     const skin = this.skins.get(this.settings.skinId)!;
-    return skin.id === 'default' ? this.copyCurrent('나의 친구') : structuredClone(skin);
+    return isBuiltinSkinId(skin.id) ? this.copyCurrent(`${skin.name} 사본`) : structuredClone(skin);
   }
   createSkin(name: string): Promise<void> {
     return this.serial(async () => {

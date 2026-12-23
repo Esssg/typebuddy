@@ -9,16 +9,16 @@
   "side_convention": "viewer / screen",
   "pivots": {
     "shoulder_left": [
-      400,
-      615
+      340,
+      565
     ],
     "shoulder_right": [
-      606,
-      615
+      668,
+      565
     ],
     "mouse_elbow": [
-      344.35,
-      646.48
+      327,
+      639
     ],
     "mouse_wrist": [
       303.97,
@@ -843,7 +843,7 @@
     "mouse": "hide hand_left_idle.png; render mouse_upper_arm.png, mouse_forearm.png, mouse_hand.png",
     "click": "replace mouse_hand.png with mouse_left_down.png OR mouse_right_down.png"
   },
-  "asset_revision": 3,
+  "asset_revision": 4,
   "mouse_character_hand": "right",
   "mouse_joint_overlap": {
     "elbow_radius": 8,
@@ -857,5 +857,38 @@
     "number_row": "screen bottom / near viewer",
     "labels_rotation_degrees": 180,
     "mirrored": false
-  }
+  },
+  "arm_attachment": {
+    "source_shoulders": {
+      "left": [
+        400,
+        615
+      ],
+      "right": [
+        606,
+        615
+      ]
+    },
+    "idle_contacts": {
+      "left": [
+        453,
+        646
+      ],
+      "right": [
+        553,
+        646
+      ]
+    },
+    "source_mouse_joints": {
+      "elbow": [
+        344.35,
+        646.48
+      ],
+      "wrist": [
+        303.97,
+        659.52
+      ]
+    }
+  },
+  "common_layout_revision": 4
 }
