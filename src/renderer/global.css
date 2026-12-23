@@ -1,0 +1,8 @@
+:root { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; width: 100%; min-height: 100%; }
+html[data-view='pet'], html[data-view='pet'] body, html[data-view='pet'] #root { height: 100%; overflow: hidden; background: transparent; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #db9360; outline-offset: 3px; }

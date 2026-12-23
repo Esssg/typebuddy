@@ -1,0 +1,62 @@
+{
+  "name": "typebuddy",
+  "productName": "TypeBuddy",
+  "version": "0.1.2",
+  "private": true,
+  "description": "키보드와 마우스를 따라 움직이는 나만의 데스크톱 펫",
+  "author": "TypeBuddy",
+  "license": "UNLICENSED",
+  "main": "dist/main/main.cjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "start": "electron .",
+    "build": "node scripts/build.mjs",
+    "build:native": "node scripts/build-native.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:desktop": "node scripts/dev.mjs --ui-check",
+    "package:mac": "npm run build && electron-builder --mac dir --arm64",
+    "package:mac:preview": "npm run build && electron-builder --mac dir --arm64 --config.electronDist=node_modules/electron/dist --config.mac.identity=- --config.mac.hardenedRuntime=false --publish never",
+    "package:win": "node scripts/package-windows.mjs",
+    "package:dir": "npm run build && electron-builder --dir"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "electron": "45.8.2",
+    "electron-builder": "^26.0.0",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3",
+    "vite": "8.4.5"
+  },
+  "build": {
+    "appId": "app.typebuddy.desktop",
+    "productName": "TypeBuddy",
+    "directories": { "output": "release" },
+    "files": ["dist/**/*", "package.json"],
+    "extraResources": [
+      { "from": "parts_image", "to": "default-skin", "filter": ["*.png", "rig.json"] }
+    ],
+    "asar": true,
+    "mac": {
+      "extraResources": [{ "from": "native/bin", "to": "native", "filter": ["typebuddy-input"] }],
+      "target": [{"target":"dmg","arch":["arm64"]}],
+      "category": "public.app-category.entertainment",
+      "hardenedRuntime": true,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist",
+      "extendInfo": { "NSInputMonitoringUsageDescription": "눌린 키와 마우스 클릭에 맞는 캐릭터 자세를 표시합니다. 입력한 내용은 저장하지 않습니다." }
+    },
+    "win": {
+      "target": [{"target":"nsis","arch":["x64"]}],
+      "artifactName": "TypeBuddy-${version}-windows-x64-setup.${ext}",
+      "extraResources": [{ "from": "native/bin", "to": "native", "filter": ["typebuddy-input.exe"] }]
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true }
+  }
+}

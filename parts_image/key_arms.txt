@@ -1,0 +1,28 @@
+방향 기준: 화면을 보는 사람 기준
+
+key_a.png : 화면 오른쪽 팔
+key_b.png : 화면 오른쪽 팔
+key_c.png : 화면 오른쪽 팔
+key_d.png : 화면 오른쪽 팔
+key_e.png : 화면 오른쪽 팔
+key_f.png : 화면 오른쪽 팔
+key_g.png : 화면 오른쪽 팔
+key_h.png : 화면 왼쪽 팔
+key_i.png : 화면 왼쪽 팔
+key_j.png : 화면 왼쪽 팔
+key_k.png : 화면 왼쪽 팔
+key_l.png : 화면 왼쪽 팔
+key_m.png : 화면 왼쪽 팔
+key_n.png : 화면 왼쪽 팔
+key_o.png : 화면 왼쪽 팔
+key_p.png : 화면 왼쪽 팔
+key_q.png : 화면 오른쪽 팔
+key_r.png : 화면 오른쪽 팔
+key_s.png : 화면 오른쪽 팔
+key_t.png : 화면 오른쪽 팔
+key_u.png : 화면 왼쪽 팔
+key_v.png : 화면 오른쪽 팔
+key_w.png : 화면 오른쪽 팔
+key_x.png : 화면 오른쪽 팔
+key_y.png : 화면 왼쪽 팔
+key_z.png : 화면 오른쪽 팔

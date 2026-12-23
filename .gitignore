@@ -1,0 +1,11 @@
+node_modules/
+dist/
+release/
+.cache/
+native/bin/
+native/.build/
+native/.swift-module-cache/
+test-results/
+playwright-report/
+.DS_Store
+*.log
