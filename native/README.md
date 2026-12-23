@@ -37,7 +37,7 @@ InputService validates this protocol and handles missing binaries, malformed mes
 
 ## Release validation status
 
-The Mac helper was compiled locally and its `--self-test` mapping checks passed. That self-test does not start monitoring or request permissions. The Windows helper was cross-compiled on macOS into an x64 PE executable. Running its self-test, physical input behavior on Windows, and installed-app permission/auto-start behavior must be checked on the target OS before public release. The repository's build workflow prepares unsigned CI artifacts; it does not complete signing, notarization, or publication.
+The Mac helper was compiled locally and its `--self-test` mapping checks passed. That self-test does not start monitoring or request permissions. The Windows helper was cross-compiled on macOS into an x64 PE executable. Running its self-test, physical input behavior on Windows, and installed-app permission/auto-start behavior must be checked on the target OS before public release. The repository's build workflow prepares unsigned CI artifacts and publishes preview release assets on matching version tags; it does not complete signing, notarization, or target-OS runtime validation.
 
 ## References
 

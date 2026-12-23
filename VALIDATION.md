@@ -19,6 +19,7 @@
 - Mac 미리보기 앱의 ad-hoc 서명 무결성 검사(`codesign --verify --deep --strict`) 통과.
 - Mac에서 llvm-mingw로 Windows 입력 도우미를 x64 PE32+ 실행 파일로 교차 컴파일. C++ 런타임 정적 연결 및 시스템 DLL만 가져오는 것을 확인.
 - Windows NSIS 설치 파일 `release/TypeBuddy-0.1.2-windows-x64-setup.exe` 생성. 설치 파일과 내부 7z 페이로드의 압축 무결성 검사 통과. 설치 파일에서 꺼낸 앱·입력 도우미·기본 스킨 37개 파일이 패키징 원본과 일치하는지 SHA-256으로 확인. Mac 입력 도우미가 Windows 앱에 포함되지 않는 것도 확인. 결과: `test-results/windows-package-report.json`.
+- 버전 태그 push 시 두 플랫폼 빌드 후 GitHub 미리보기 릴리스를 게시하는 워크플로 추가. actionlint와 Bash 문법 검사 통과. 일치·불일치 태그 처리 및 실제 로컬 Mac ZIP·Windows EXE를 이용한 첨부 파일명·릴리스 노트·체크섬 준비를 확인. 원격 릴리스 게시 자체는 실행하지 않았다.
 
 ## 아직 확인하지 않은 항목
 

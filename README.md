@@ -4,6 +4,8 @@
 
 현재 버전은 `0.1.2` 미리보기 버전입니다. 기본 캐릭터와 설정·스킨 편집 기능을 구현했고 Apple Silicon Mac에서 실행과 데스크톱 통합 검사를 확인했습니다. 공개 배포용 서명·공증과 Windows 실기기 검증은 아직 완료되지 않았습니다. 최소 지원 OS 버전은 해당 검증 후 확정합니다.
 
+설치 파일은 [GitHub Releases](https://github.com/Esssg/typebuddy/releases)의 **Assets**에서 제공합니다. Windows는 `windows-x64-setup.exe`, Apple Silicon Mac은 `mac-arm64-preview.zip`을 선택하세요. 첫 릴리스가 게시되기 전에는 다운로드 파일이 표시되지 않습니다.
+
 ## 개발 실행
 
 필요한 도구:
@@ -119,7 +121,22 @@ Mac에서 처음 빌드할 때 공식 llvm-mingw 교차 컴파일러를 `.cache/
 
 ## CI와 공개 배포 준비
 
-[GitHub Actions 워크플로](.github/workflows/build.yml)는 Mac arm64와 Windows x64에서 의존성 설치·타입 검사·단위 테스트·네이티브 빌드·패키징을 수행하도록 구성했습니다. 아직 이 저장소에서 원격 실행한 결과는 없습니다. 산출물은 Actions artifact로만 보관하며 GitHub Release에 자동 게시하지 않습니다.
+[GitHub Actions 워크플로](.github/workflows/build.yml)는 push·pull request·수동 실행에서 Mac arm64와 Windows x64의 의존성 설치·타입 검사·단위 테스트·네이티브 빌드·패키징을 수행합니다. 일반 빌드의 산출물은 Actions artifact에 14일 동안 보관합니다.
+
+`package.json` 버전과 같은 `v` 태그를 push하면 두 플랫폼의 빌드가 모두 성공한 뒤 GitHub Releases에 **미리보기(Pre-release)**를 자동 게시합니다. Windows `.exe`, Mac `.zip`, `SHA256SUMS.txt`가 Assets에 첨부됩니다. 릴리스 작업에만 `contents: write` 권한을 부여하며 GitHub가 제공하는 `GITHUB_TOKEN`을 사용하므로 별도 개인 토큰은 필요하지 않습니다.
+
+현재 `0.1.2`를 처음 게시하려면 워크플로 변경을 커밋하고 `main`에 push한 뒤 다음을 실행합니다.
+
+```sh
+git tag v0.1.2
+git push origin v0.1.2
+```
+
+진행 상태는 [Actions](https://github.com/Esssg/typebuddy/actions), 다운로드는 [Releases](https://github.com/Esssg/typebuddy/releases)에서 확인합니다. 태그와 앱 버전이 다르면 게시하지 않습니다. 다음 버전은 `npm version patch --no-git-tag-version` 등으로 `package.json`과 `package-lock.json`을 함께 갱신하고 커밋한 뒤 해당 버전 태그를 push하세요. 이미 게시한 태그에는 새 릴리스를 중복 생성하지 않습니다.
+
+수동으로 게시하려면 GitHub 저장소의 **Releases → Draft a new release**에서 버전 태그를 고르고, 로컬 `release/`의 설치 파일을 첨부한 뒤 **This is a pre-release**를 선택하고 게시할 수도 있습니다. 수동으로 사용한 버전 태그를 자동 배포용으로 다시 사용하지 마세요.
+
+자동 게시 설정은 로컬에서 구조를 검사했으며, 태그를 push한 전체 원격 배포 경로는 아직 실행하지 않았습니다.
 
 Mac `.app`은 실행 권한과 내부 심볼릭 링크를 보존하도록 먼저 `ditto` ZIP으로 묶어 artifact에 올립니다. 로컬에서도 다음과 같이 묶을 수 있습니다.
 
